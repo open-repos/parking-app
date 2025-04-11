@@ -1,0 +1,39 @@
+name: Lint
+
+on: [push, pull_request]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dev dependencies
+        run: pip install -r backend/requirements-dev.txt
+        
+
+      - name: Check Python code formatting (Black)
+        run: black --check backend/
+
+      - name: Check Python code style (Flake8)
+        run: flake8 backend/
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version-file: './frontend/.nvmrc'
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: ./frontend
+
+      - name: Check frontend code formatting (Prettier)
+        run: npm run format:check
+        working-directory: ./frontend

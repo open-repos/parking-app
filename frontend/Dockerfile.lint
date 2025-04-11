@@ -1,0 +1,17 @@
+# Dockerfile.prettier
+FROM node:22.14.0
+
+WORKDIR /app
+
+# Copier package.json (et package-lock.json si présent) pour installer les versions exactes
+COPY package*.json ./
+
+# Installer les dépendances (les versions définies dans package.json seront respectées)
+RUN npm install
+
+# Copier le reste de l’application
+COPY .prettierrc .prettierignore ./
+COPY . .
+
+# Lancer Prettier en mode check (renvoie une erreur si le code n'est pas formaté)
+CMD ["npm", "run", "format:check"]

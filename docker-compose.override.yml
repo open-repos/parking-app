@@ -1,0 +1,52 @@
+services:
+  lint-python:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.lint
+    volumes:
+      - ./backend:/app
+
+  lint-prettier:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.lint
+    volumes:
+      - ./frontend:/app
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        ENV: development
+    command: python manage.py runserver 0.0.0.0:8000
+    env_file:
+      - .env
+    # command: >
+    #   python -m debugpy --listen 0.0.0.0:5678 --wait-for-client manage.py runserver 0.0.0.0:8000 # Commande pour le debugging 
+    ports:
+      - "${PORT_BACKEND}:8000"
+      # - "5678:5678"  # Port pour le débogueur
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    command: npm run dev --host
+    ports:
+      - "${PORT_FRONTEND}:5173"
+    volumes:
+      - ./frontend:/app
+    environment:
+      - NODE_ENV=development
+
+  db:
+    ports:
+      - "5435:5432"  # Port différent du 5432 exposé en prod
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data/
+
+volumes:
+  postgres_data_dev:

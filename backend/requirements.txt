@@ -1,0 +1,13 @@
+Django>=4.2
+wheel
+setuptools
+djangorestframework
+drf-spectacular
+gunicorn
+psycopg2-binary
+django-allauth
+dj-rest-auth
+requests
+jwt
+django-cors-headers
+

@@ -1,0 +1,16 @@
+# Dossier des dépendances et modules
+node_modules
+
+# Dossiers de build ou de sortie
+dist
+build
+
+# Fichiers générés automatiquement
+*.min.js
+*.bundle.js
+
+# Couverture de tests
+coverage
+
+# Fichiers de configuration temporaires
+*.log

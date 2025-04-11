@@ -1,0 +1,18 @@
+# Dockerfile.lint
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Copier le fichier requirements-dev.txt pour installer les versions exactes
+COPY pyproject.toml .
+COPY requirements.txt .
+COPY requirements-dev.txt .
+
+# Installer les dépendances de développement
+RUN pip install --upgrade pip && pip install -r requirements-dev.txt
+
+# Copier le reste du code de l’application
+COPY . .
+
+# Par défaut, lancer Black en mode check puis flake8
+CMD ["sh", "-c", "black --check . && flake8"]

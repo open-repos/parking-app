@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.Python
+.env
+*.env
+*.sqlite3
+
+# Git
+.git
+.gitignore
+
+# Node / Frontend
+node_modules
+npm-debug.log
+yarn.lock
+yarn-error.log
+pnpm-lock.yaml
+dist
+.vscode
+
+# Docker build
+Dockerfile*
+docker-compose*.yml
+*.tar
