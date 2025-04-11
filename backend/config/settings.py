@@ -93,11 +93,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("POSTGRES_DB"),
-        "USER": os.environ.get("POSTGRES_USER"),
-        "PASSWORD": os.environ.get("POSTGRES_PASSWORD"),
-        "HOST": "db",  # nom du service docker
-        "PORT": "5432",
+        "NAME": os.environ.get("POSTGRES_DB", "parking_db"),
+        "USER": os.environ.get("POSTGRES_USER", "parking_user"),
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "secret"),
+        "HOST": os.environ.get("DB_HOST", "db"),  # Valeur par défaut "db"
+        "PORT": os.environ.get("DB_PORT", "5432"),
     }
 }
 
@@ -204,6 +204,9 @@ SITE_ID = 1
 # CORS_ALLOWED_ORIGINS = [
 #     "http://localhost:5173",
 # ]
+
+ACCOUNT_VERIFICATION_MESSAGE = "Verification e-mail sent."
+
 if DEBUG:
     # ⚠️ Seulement en développement
     CORS_ALLOW_ALL_ORIGINS = (

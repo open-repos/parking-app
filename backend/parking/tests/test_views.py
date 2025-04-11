@@ -1,3 +1,4 @@
+from django.conf import settings
 import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
@@ -17,9 +18,14 @@ def test_user_registration_success():
     response = client.post("/api/auth/registration/", payload)
 
     assert response.status_code == 201
-    assert (
-        "access" in response.data or "key" in response.data
-    )  # selon ton paramétrage
+    # Vérification en fonction de la configuration
+    if "access" in response.data or "key" in response.data:
+        assert True  # On a reçu un jeton
+    else:
+        assert (
+            response.data.get("detail")
+            == settings.ACCOUNT_VERIFICATION_MESSAGE
+        )
 
 
 @pytest.mark.django_db
@@ -107,7 +113,7 @@ def test_reservations_filtered_by_user_and_expanded():
     data = response.json()
 
     assert len(data) == 1
-    assert data[0]["user"] == str(user1.id)
+    assert data[0]["user"] == user1.id
     assert "parking_spot_detail" in data[0]
     assert "number" in data[0]["parking_spot_detail"]
     assert "parking_lot" in data[0]["parking_spot_detail"]

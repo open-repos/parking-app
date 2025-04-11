@@ -34,7 +34,8 @@ jobs:
       POSTGRES_DB: parking_db
       POSTGRES_USER: parking_user
       POSTGRES_PASSWORD: secret
-      DJANGO_SETTINGS_MODULE: backend.settings
+      DB_HOST: localhost
+      DJANGO_SETTINGS_MODULE: config.settings
 
     steps:
     - name: Checkout code
@@ -43,7 +44,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
-        python-version: 3.10
+        python-version: '3.10'
 
     - name: Install dependencies
       run: |
@@ -52,11 +53,8 @@ jobs:
       
 
     - name: Migrate database
-      run: |
-        cd backend
-        python manage.py migrate
+      run: python backend/manage.py migrate
 
     - name: Run tests
-      run: |
-        cd backend
-        pytest
+      working-directory: backend
+      run: pytest
