@@ -20,7 +20,7 @@ jobs:
         run: black --check backend/
 
       - name: Check Python code style (Flake8)
-        run: flake8 backend/
+        run: flake8 --config=backend/.flake8 backend/
 
   frontend:
     runs-on: ubuntu-latest
