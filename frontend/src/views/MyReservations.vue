@@ -15,6 +15,12 @@
           </h3>
           <p class="text-sm text-gray-500">Date {{ res.date }}</p>
         </div>
+        <button
+          @click="deleteReservation(res.id)"
+          class="text-red-600 hover:text-red-800 text-sm"
+        >
+          Supprimer
+        </button>
       </div>
     </div>
 
@@ -71,6 +77,18 @@
     }
   }
 
+  async function deleteReservation(id: number) {
+    if (!confirm('Confirmer la suppression de cette réservation ?')) return;
+
+    try {
+      await apiFetch(`/reservations/${id}/`, { method: 'DELETE' });
+      // recharge la page 1
+      const user = AuthService.getUser();
+      await loadReservations(`/reservations/?user=${user.pk}&expand=spot,lot`);
+    } catch (error) {
+      console.error('Erreur lors de la suppression de la réservation', error);
+    }
+  }
   onMounted(async () => {
     const user = AuthService.getUser();
     if (!user) throw new Error('Utilisateur non connecté');

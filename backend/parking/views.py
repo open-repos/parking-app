@@ -7,6 +7,7 @@ from .serializers import (
     ParkingSpotSerializer,
     ReservationSerializer,
 )
+from .permissions import IsAdminOrReadOnly
 
 
 class DefaultPagination(PageNumberPagination):
@@ -18,17 +19,20 @@ class DefaultPagination(PageNumberPagination):
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
+    permission_classes = [IsAdminOrReadOnly]
 
 
 class ParkingLotViewSet(viewsets.ModelViewSet):
     queryset = ParkingLot.objects.all()
     serializer_class = ParkingLotSerializer
     pagination_class = DefaultPagination
+    permission_classes = [IsAdminOrReadOnly]
 
 
 class ParkingSpotViewSet(viewsets.ModelViewSet):
     serializer_class = ParkingSpotSerializer
     pagination_class = DefaultPagination
+    permission_classes = [IsAdminOrReadOnly]
 
     def get_queryset(self):
         queryset = ParkingSpot.objects.all()
@@ -61,3 +65,10 @@ class ReservationViewSet(viewsets.ModelViewSet):
         reservation = serializer.save(user=self.request.user)
         reservation.parking_spot.available = False
         reservation.parking_spot.save()
+
+    def perform_destroy(self, instance):
+        # Libérer la place de parking
+        spot = instance.parking_spot
+        instance.delete()
+        spot.available = True
+        spot.save()
