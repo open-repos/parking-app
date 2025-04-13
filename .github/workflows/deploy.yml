@@ -7,7 +7,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
+    env:
+      BASE_DIR_APP: ${{ secrets.BASE_DIR_APP }}
     steps:
     - name: Checkout repo
       uses: actions/checkout@v3
@@ -18,8 +19,51 @@ jobs:
         host: ${{ secrets.SSH_HOST }}
         username: ${{ secrets.SSH_USER }}
         key: ${{ secrets.SSH_KEY }}
+        envs: BASE_DIR_APP 
         script: |
-          cd /home/ubuntu/parking_project
+          echo "📁 Current base dir: $BASE_DIR_APP"
+          cd $BASE_DIR_APP/parking_app
+          echo "🔁 Pulling latest code..."
           git pull origin master
-          docker-compose -f docker-compose.yml -f docker-compose.prod.yml down
-          docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+          echo "🧹 Stopping previous containers..."
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml down
+          echo "🚀 Building and starting containers..."
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+          echo "🔄 Update migration django"
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml exec backend python manage.py migrate
+
+    - name: ✅ Vérification des containers Docker
+      uses: appleboy/ssh-action@v1.0.0
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_KEY }}
+        envs: BASE_DIR_APP
+        script: |
+          echo "🔎 Vérification des containers..."
+          cd $BASE_DIR_APP/parking_app
+          MAX_RETRIES=6
+          SLEEP_DURATION=5
+          COUNT=0
+
+          while [ $COUNT -lt $MAX_RETRIES ]; do
+            RUNNING=$(docker compose -f docker-compose.yml -f docker-compose.prod.yml ps --services --filter "status=running" | wc -l)
+            TOTAL=$( docker compose -f docker-compose.yml -f docker-compose.prod.yml  config --services | wc -l)
+            
+            echo "⏳ Tentative $((COUNT+1)) : $RUNNING / $TOTAL services sont up"
+
+            if [ "$RUNNING" -eq "$TOTAL" ]; then
+              echo "✅ Tous les services sont démarrés avec succès."
+              break
+            fi
+
+            COUNT=$((COUNT+1))
+            sleep $SLEEP_DURATION
+          done
+
+          # Vérifie après toutes les tentatives
+          if [ "$RUNNING" -ne "$TOTAL" ]; then
+            echo "❌ Certains services ne sont pas démarrés correctement après ${MAX_RETRIES} tentatives."
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+            exit 1
+          fi

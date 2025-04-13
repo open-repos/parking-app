@@ -38,3 +38,9 @@ Thumbs.db
 htmlcov/
 .tox/
 .pytest_cache/
+
+
+# Fichier généré à partir du template
+nginx/conf.d/parking-app.conf
+nginx/nginx.conf
+frontend/nginx/default.conf
