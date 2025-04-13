@@ -4,6 +4,9 @@ set -e
 ENV_FILE=".env"
 
 # Templates
+NGINX_GLOBAL_TEMPLATE="nginx/nginx.template.conf"
+NGINX_GLOBAL_CONF="nginx/nginx.conf"
+
 NGINX_BACK_TEMPLATE="nginx/conf.d/parking-app.template.conf"
 NGINX_BACK_CONF="nginx/conf.d/parking-app.conf"
 
@@ -27,6 +30,14 @@ if [ -z "$DOMAIN" ]; then
 fi
 
 echo "🔧 Génération des fichiers Nginx avec le domaine '$DOMAIN'..."
+
+# Global nginx
+if [ -f "$NGINX_GLOBAL_TEMPLATE" ]; then
+  cp "$NGINX_GLOBAL_TEMPLATE" "$NGINX_GLOBAL_CONF"
+  echo "✅ $NGINX_GLOBAL_CONF généré depuis template."
+else
+  echo "⚠️ Template backend manquant : $NGINX_GLOBAL_TEMPLATE"
+fi
 
 # Backend nginx
 if [ -f "$NGINX_BACK_TEMPLATE" ]; then
