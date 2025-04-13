@@ -87,15 +87,19 @@
 
   async function register() {
     try {
-      const res = await apiFetch('/api/auth/registration/', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: email.value,
-          password1: password1.value,
-          password2: password2.value,
-          username: username.value,
-        }),
-      });
+      const res = await apiFetch(
+        '/api/auth/registration/',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            email: email.value,
+            password1: password1.value,
+            password2: password2.value,
+            username: username.value,
+          }),
+        },
+        false
+      );
 
       console.log('Succès !', res);
       await router.push('/dashboard');

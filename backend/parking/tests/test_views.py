@@ -1,5 +1,6 @@
-from django.conf import settings
 import pytest
+from django.conf import settings
+from django.contrib.gis.geos import Point
 from django.urls import reverse
 from rest_framework.test import APIClient
 from parking.models import ParkingLot, User, ParkingSpot, Reservation
@@ -71,7 +72,8 @@ def test_registration_email_already_exists():
 
 @pytest.mark.django_db
 def test_parkinglot_list():
-    ParkingLot.objects.create(name="Lot A", location="Paris")
+    ParkingLot.objects.all().delete()
+    ParkingLot.objects.create(name="Lot A", position=Point(2, 2))
     client = APIClient()
     response = client.get("/api/parkinglots/")
     assert response.status_code == 200
@@ -94,11 +96,10 @@ def test_reservations_filtered_by_user_and_expanded():
     client.force_authenticate(user=user1)
 
     # Créer un parking + spots
-    lot = ParkingLot.objects.create(name="Lot A", location="Rue 123")
+    lot = ParkingLot.objects.create(name="Lot A", position=Point(3, 3))
     spot = ParkingSpot.objects.create(
         parking_lot=lot, number=1, available=True, price=5
     )
-
     # Créer des réservations
     Reservation.objects.create(user=user1, parking_spot=spot)
     Reservation.objects.create(user=user2, parking_spot=spot)
@@ -130,7 +131,7 @@ def test_reservation_sets_spot_unavailable():
     client.force_authenticate(user=user)
 
     # 🅿️ Création des objets liés
-    lot = ParkingLot.objects.create(name="Lot A", location="Rue 123")
+    lot = ParkingLot.objects.create(name="Lot A", position=Point(4, 4))
     spot = ParkingSpot.objects.create(
         parking_lot=lot, number=1, available=True, price=10
     )

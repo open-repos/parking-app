@@ -10,4 +10,5 @@ dj-rest-auth
 requests
 jwt
 django-cors-headers
+djangorestframework-gis
 

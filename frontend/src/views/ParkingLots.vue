@@ -3,7 +3,7 @@
     <h1>Liste des parkings</h1>
     <ul>
       <li v-for="lot in parkingLots" :key="lot.id">
-        {{ lot.name }} - {{ lot.location }}
+        {{ lot.name }}
       </li>
     </ul>
   </div>

@@ -9,7 +9,7 @@
     <select v-model="selectedLotId" required class="form-input w-full">
       <option disabled value="">-- Choisir un parking --</option>
       <option v-for="lot in lots" :key="lot.id" :value="lot.id">
-        {{ lot.name }} - {{ lot.location }}
+        {{ lot.name }}
       </option>
     </select>
 

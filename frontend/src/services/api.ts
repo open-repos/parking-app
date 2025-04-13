@@ -19,10 +19,11 @@ export class ApiError extends Error {
 
 export async function apiFetch<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  includeAuthHeader: boolean = true
 ): Promise<T> {
   let res: Response | null = null;
-  const token = AuthService.getToken();
+  const token = includeAuthHeader ? AuthService.getToken() : null;
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Token ${token}` } : {}),

@@ -4,6 +4,9 @@ from django.contrib.auth.models import (
     PermissionsMixin,
 )
 from django.db import models
+from django.contrib.gis.db import (
+    models as gis_models,
+)  # en plus de from django.db import models
 
 
 class CustomUserManager(BaseUserManager):
@@ -41,7 +44,25 @@ class User(AbstractBaseUser, PermissionsMixin):
 class ParkingLot(models.Model):
     id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
-    location = models.TextField()
+    position = gis_models.PointField(srid=4326, null=True)
+    city = models.ForeignKey(
+        "City",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="parking_lots",
+    )
+
+    def save(self, *args, **kwargs):
+        # Si une position est fournie, on essaie de trouver la ville contenant ce point
+        if self.position:
+            # L'opérateur __contains vérifie si le polygone de la ville contient le point
+            matching_city = City.objects.filter(
+                geom__contains=self.position
+            ).first()
+            if matching_city:
+                self.city = matching_city
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
@@ -69,3 +90,14 @@ class Reservation(models.Model):
     parking_spot = models.ForeignKey(
         ParkingSpot, on_delete=models.CASCADE, related_name="reservations"
     )
+
+
+class City(models.Model):
+    id = models.AutoField(primary_key=True)
+    name = models.CharField(max_length=100)
+    postal_code = models.CharField(max_length=10)
+    country = models.CharField(max_length=100)
+    geom = gis_models.PolygonField(srid=4326)
+
+    def __str__(self):
+        return f"{self.name} ({self.postal_code})"

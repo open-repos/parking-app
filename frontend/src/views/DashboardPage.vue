@@ -29,7 +29,6 @@
         <div class="flex justify-between items-center mb-4">
           <div>
             <h2 class="text-lg font-semibold">{{ lot.name }}</h2>
-            <p class="text-sm text-gray-500">{{ lot.location }}</p>
           </div>
 
           <!-- Toggle filtre -->
@@ -76,7 +75,6 @@
           <div>
             <h2 class="text-lg font-semibold">
               {{ res.parking_spot_detail.parking_lot.name }} -
-              {{ res.parking_spot_detail.parking_lot.location }}
             </h2>
             <h3 class="text-md font-semibold">
               Place Parking {{ res.parking_spot_detail.number }}

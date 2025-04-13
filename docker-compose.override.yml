@@ -19,6 +19,7 @@ services:
       dockerfile: Dockerfile
       args:
         ENV: development
+    entrypoint: []
     command: python manage.py runserver 0.0.0.0:8000
     env_file:
       - .env

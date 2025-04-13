@@ -3,10 +3,14 @@ import { apiFetch } from './api';
 export const AuthService = {
   async login(email: string, password: string): Promise<string | null> {
     try {
-      const data = await apiFetch<{ key: string }>('/api/auth/login/', {
-        method: 'POST',
-        body: JSON.stringify({ email: email, password: password }),
-      });
+      const data = await apiFetch<{ key: string }>(
+        '/api/auth/login/',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email: email, password: password }),
+        },
+        false
+      );
       console.log('✅ Login réussi :', data);
       if (data.key) {
         localStorage.setItem('authToken', data.key);

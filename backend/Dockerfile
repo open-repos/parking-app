@@ -6,9 +6,10 @@ ENV PYTHONUNBUFFERED 1
 WORKDIR /app
 
 # ✅ Installer les outils nécessaires AVANT les pip install
-RUN apt-get update \
-  && apt-get install -y build-essential gcc libpq-dev \
-  && pip install --upgrade pip setuptools wheel
+RUN apt-get update && apt-get install -y \
+    build-essential gcc libpq-dev binutils \
+    libproj-dev gdal-bin libgdal-dev libgeos-dev \
+    && pip install --upgrade pip setuptools wheel
 
 ARG ENV=production
 
