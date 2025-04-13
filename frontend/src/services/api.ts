@@ -1,15 +1,19 @@
 import { API_BASE_URL } from '../config';
 import { AuthService } from './authService';
+import type {
+  ParkingSpot,
+  Reservation,
+  PaginatedResponse,
+} from '@/types/models';
+
+// Modèle clair des erreurs de validation venant du backend Django
+export type ErrorDetails = Record<string, string[]>;
 
 export class ApiError extends Error {
   status: number;
-  details?: Record<string, string[]>;
+  details?: ErrorDetails;
 
-  constructor(
-    message: string,
-    status: number,
-    details?: Record<string, string[]>
-  ) {
+  constructor(message: string, status: number, details?: ErrorDetails) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
@@ -17,6 +21,7 @@ export class ApiError extends Error {
   }
 }
 
+// Fonction générique pour tous les appels API
 export async function apiFetch<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -24,13 +29,17 @@ export async function apiFetch<T>(
 ): Promise<T> {
   let res: Response | null = null;
   const token = includeAuthHeader ? AuthService.getToken() : null;
+
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Token ${token}` } : {}),
     ...(options.headers || {}),
   };
+  const isFullUrl =
+    endpoint.startsWith('http://') || endpoint.startsWith('https://');
+  const url = isFullUrl ? endpoint : `${API_BASE_URL}${endpoint}`;
   try {
-    res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    res = await fetch(url, {
       ...options,
       headers,
     });
@@ -39,7 +48,7 @@ export async function apiFetch<T>(
 
     if (!res.ok) {
       let message = `HTTP ${res.status}`;
-      let details: Record<string, string[]> | undefined = undefined;
+      let details: ErrorDetails | undefined = undefined;
 
       try {
         if (contentType.includes('application/json')) {
@@ -53,61 +62,57 @@ export async function apiFetch<T>(
         console.warn('❗ Erreur de parsing JSON :', parseError);
       }
 
-      // ✅ Propagation précise avec détails si dispo
       throw new ApiError(message, res.status, details);
     }
 
     if (contentType.includes('application/json')) {
-      return await res.json();
+      return (await res.json()) as T;
     } else {
       return (await res.text()) as unknown as T;
     }
   } catch (error) {
     console.error('❌ Erreur dans apiFetch:', error);
 
-    // ✅ Propagation directe si c'est déjà une ApiError
     if (error instanceof ApiError) {
       throw error;
     }
 
-    // ✅ Sinon cas erreur réseau (ex: fetch bloqué)
     if (res === null) {
       throw new ApiError('Erreur réseau ou serveur injoignable', 0, {
         error_server: ['Impossible de contacter le serveur.'],
       });
     }
 
-    // ✅ Fallback générique
     throw new ApiError('Erreur inattendue.', res.status || 0, {
       error_server: ['Une erreur inconnue est survenue.'],
     });
   }
 }
 
+// Charger les spots pour un lot de parking
 export async function fetchSpotsForLot(
   queryParams: Record<string, string> = {}
-): Promise<any[]> {
+): Promise<ParkingSpot[]> {
   try {
     const query = new URLSearchParams(queryParams).toString();
-    const url = `/api/parkingspots/?${query}`;
-    const spots = await apiFetch<any[]>(url);
-    return spots;
+    const url = `/parkingspots/?${query}`;
+    return await apiFetch<ParkingSpot[]>(url);
   } catch (e) {
-    console.error(`❌ Erreur chargement places`, e);
+    console.error('❌ Erreur chargement places', e);
     return [];
   }
 }
 
+// Charger les réservations
 export async function fetchReservations(
   queryParams: Record<string, string> = {}
-): Promise<any[]> {
+): Promise<Reservation[]> {
   try {
     const query = new URLSearchParams(queryParams).toString();
-    const url = `/api/reservations/?${query}`;
-    const res = await apiFetch<any[]>(url);
-    return res;
+    const url = `/reservations/?${query}`;
+    return await apiFetch<Reservation[]>(url);
   } catch (e) {
-    console.error(`❌ Erreur chargement reservation`, e);
+    console.error('❌ Erreur chargement reservation', e);
     return [];
   }
 }

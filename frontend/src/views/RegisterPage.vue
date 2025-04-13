@@ -84,11 +84,12 @@
   const password1 = ref('');
   const password2 = ref('');
   const errors = ref<Record<string, string[]>>({});
+  const username = ref('');
 
   async function register() {
     try {
       const res = await apiFetch(
-        '/api/auth/registration/',
+        '/auth/registration/',
         {
           method: 'POST',
           body: JSON.stringify({
@@ -103,12 +104,12 @@
 
       console.log('Succès !', res);
       await router.push('/dashboard');
-    } catch (err) {
+    } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 400 && err.details) {
         console.log(err);
         errors.value = err.details;
       } else {
-        errors.value = err.details;
+        errors.value = { non_field_errors: ['Erreur inconnue'] };
         console.error('Erreur inconnue', err);
       }
     }

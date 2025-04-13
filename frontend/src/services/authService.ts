@@ -1,24 +1,26 @@
 import { apiFetch } from './api';
+import type { AuthLoginResponse, AuthUser } from '@/types/models';
 
 export const AuthService = {
   async login(email: string, password: string): Promise<string | null> {
     try {
-      const data = await apiFetch<{ key: string }>(
-        '/api/auth/login/',
+      const data = await apiFetch<AuthLoginResponse>(
+        '/auth/login/',
         {
           method: 'POST',
-          body: JSON.stringify({ email: email, password: password }),
+          body: JSON.stringify({ email, password }),
         },
         false
       );
+
       console.log('✅ Login réussi :', data);
+
       if (data.key) {
         localStorage.setItem('authToken', data.key);
 
-        const user = await apiFetch<{ id: string; email: string }>(
-          '/api/auth/user/'
-        );
+        const user = await apiFetch<AuthUser>('/auth/user/');
         localStorage.setItem('authUser', JSON.stringify(user));
+
         return data.key;
       }
 
@@ -29,13 +31,14 @@ export const AuthService = {
     }
   },
 
-  getUser(): { id: string; email: string } | null {
+  getUser(): AuthUser | null {
     const raw = localStorage.getItem('authUser');
-    return raw ? JSON.parse(raw) : null;
+    return raw ? (JSON.parse(raw) as AuthUser) : null;
   },
 
   logout(): void {
     localStorage.removeItem('authToken');
+    localStorage.removeItem('authUser');
   },
 
   getToken(): string | null {

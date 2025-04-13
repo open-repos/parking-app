@@ -1,4 +1,5 @@
 from rest_framework import viewsets
+from rest_framework.pagination import PageNumberPagination
 from .models import User, ParkingLot, ParkingSpot, Reservation
 from .serializers import (
     UserSerializer,
@@ -6,6 +7,12 @@ from .serializers import (
     ParkingSpotSerializer,
     ReservationSerializer,
 )
+
+
+class DefaultPagination(PageNumberPagination):
+    page_size = 5  # Nombre d'éléments par page (à adapter)
+    page_size_query_param = "page_size"
+    max_page_size = 50
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -16,10 +23,12 @@ class UserViewSet(viewsets.ModelViewSet):
 class ParkingLotViewSet(viewsets.ModelViewSet):
     queryset = ParkingLot.objects.all()
     serializer_class = ParkingLotSerializer
+    pagination_class = DefaultPagination
 
 
 class ParkingSpotViewSet(viewsets.ModelViewSet):
     serializer_class = ParkingSpotSerializer
+    pagination_class = DefaultPagination
 
     def get_queryset(self):
         queryset = ParkingSpot.objects.all()
@@ -39,6 +48,7 @@ class ParkingSpotViewSet(viewsets.ModelViewSet):
 
 class ReservationViewSet(viewsets.ModelViewSet):
     serializer_class = ReservationSerializer
+    pagination_class = DefaultPagination
 
     def get_queryset(self):
         queryset = Reservation.objects.all()

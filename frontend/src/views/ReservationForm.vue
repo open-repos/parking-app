@@ -61,7 +61,7 @@
 
   onMounted(async () => {
     try {
-      lots.value = await apiFetch('/api/parkinglots/');
+      lots.value = await apiFetch('/parkinglots/');
     } catch (e) {
       errors.value = 'Erreur lors du chargement des parkings.';
     }
@@ -83,7 +83,7 @@
     const user = AuthService.getUser();
     console.log('user', user);
     try {
-      await apiFetch('/api/reservations/', {
+      await apiFetch('/reservations/', {
         method: 'POST',
         body: JSON.stringify({
           parking_spot: selectedSpotId.value,

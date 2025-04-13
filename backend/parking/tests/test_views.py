@@ -77,7 +77,8 @@ def test_parkinglot_list():
     client = APIClient()
     response = client.get("/api/parkinglots/")
     assert response.status_code == 200
-    assert len(response.data) == 1
+    assert "results" in response.data
+    assert len(response.data["results"]) == 1
 
 
 @pytest.mark.django_db
@@ -113,11 +114,16 @@ def test_reservations_filtered_by_user_and_expanded():
     assert response.status_code == 200
     data = response.json()
 
-    assert len(data) == 1
-    assert data[0]["user"] == user1.id
-    assert "parking_spot_detail" in data[0]
-    assert "number" in data[0]["parking_spot_detail"]
-    assert "parking_lot" in data[0]["parking_spot_detail"]
+    data = response.json()
+    assert "results" in data
+    assert len(data["results"]) == 1
+    res = data["results"][0]
+    assert res["user"] == user1.id
+    assert "parking_spot_detail" in res
+    assert "number" in res["parking_spot_detail"]
+    assert "parking_lot" in res["parking_spot_detail"]
+    assert "count" in data
+    assert data["count"] == 1
 
 
 @pytest.mark.django_db
