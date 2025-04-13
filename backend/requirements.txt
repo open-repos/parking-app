@@ -11,4 +11,4 @@ requests
 jwt
 django-cors-headers
 djangorestframework-gis
-
+python-decouple

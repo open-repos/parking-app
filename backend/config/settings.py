@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 import os
 from pathlib import Path
+from decouple import config, Csv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -173,7 +174,8 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
+        # TODO: Comment for production beacause need to add crsf token in request (in future add it)
+        # "rest_framework.authentication.SessionAuthentication",
     ],
 }
 
@@ -216,12 +218,25 @@ if DEBUG:
         os.environ.get("CORS_ALLOW_ALL", "False") == "True"
     )
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-else:
-    ACCOUNT_EMAIL_VERIFICATION = "mandatory"
-    ACCOUNT_CONFIRM_EMAIL_ON_GET = True
-
+    CSRF_COOKIE_SECURE = False
+    SESSION_COOKIE_SECURE = False
     CORS_ALLOWED_ORIGINS = [
-        "https://ton-site-en-prod.com",
+        os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
+    ]
+else:
+    ACCOUNT_EMAIL_VERIFICATION = "none"  # Pas de vérification d'e-mail
+    ACCOUNT_CONFIRM_EMAIL_ON_GET = False
+    DOMAIN = config("DOMAIN", default="https://default.domain.com")
+    CSRF_TRUSTED_ORIGINS = config(
+        "CSRF_TRUSTED_ORIGINS", default=DOMAIN, cast=Csv()
+    )
+    CSRF_COOKIE_SECURE = config("CSRF_COOKIE_SECURE", default=True, cast=bool)
+    SESSION_COOKIE_SECURE = config(
+        "SESSION_COOKIE_SECURE", default=True, cast=bool
+    )
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    CORS_ALLOWED_ORIGINS = [
+        os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:5173")
     ]
 
     EMAIL_BACKEND = os.environ.get(
