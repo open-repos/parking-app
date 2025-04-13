@@ -19,3 +19,8 @@ RUN pip install -r requirements.txt
 RUN if [ "$ENV" = "development" ]; then pip install -r requirements-dev.txt; fi
 
 COPY . /app
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
